@@ -237,4 +237,37 @@ Make whatever additions or changes you think would make the process feel more li
 
 ## Output 6:
 
-TBD (pasted with the next prompt)
+The game is now a week-long simulation instead of a quiz, and the same link has the new version: **https://claude.ai/artifact/YNjoSWxw8p5QpWCGgqY3K9**. It still has your 5 scenarios, and the right answers haven't changed.
+
+**What changed**
+- **A story:** you're the new engineering lead at a small online store, and each scenario is one day from Monday to Friday.
+- **Planning, then watching it run:** you still click the steps that need a person. Then you press **Run the plan** and watch the agent work through the steps one at a time:
+  - **Automatic steps** run on their own and show what happened, like "All 1,284 tests and the style checks pass."
+  - **At a checkpoint** the agent stops, and you click **Review and approve**. A needed checkpoint shows what the person caught, like "The rounding change was a mistake, so the agent fixes the code instead of the test."
+  - **A missed checkpoint** turns into a red **incident**, like "Discounted items cost customers an extra cent for 3 weeks… across 40,000 orders." Each step has its own incident.
+  - **An unneeded checkpoint** shows the delay it caused, like "The test run sat in your approval queue for 90 minutes."
+- **Meters instead of a score:** incidents lower Safety, and how much depends on how bad they are. Each unneeded wait lowers Speed by 6. If Speed drops below 70, a warning appears: your reviewers have started approving things without reading them.
+- **The explanations** now come after each day's run, so you see what happened first and then learn why.
+- **The ending:** the week finishes with one of five endings: Perfect week, Trusted lead, Safe but stuck, Fast and fragile, or Rough week. You also get an incident log of everything that went wrong, a day-by-day table, and the checklist of reasons. The number of right calls is still there, but in small print.
+- **No more checkpoint counts:** I took out the line that said how many checkpoints each plan needed, which encouraged the guessing you ran into.
+
+Your 27/30 run would now end as **Trusted lead** with Safety 85 and Speed 88. The test script checks that run along with three others: a perfect week, no checkpoints at all, and checkpoints everywhere. All 184 checks pass.
+
+**What I didn't do:** I skipped a limit on how many approvals you get, and badges. With only 5 days, the meters and endings already do that job, and I didn't want to make your professor's playthrough longer. It still takes about 10 minutes.
+
+**Record and branch:** `prompts.md` now has Prompts 5 and 6 and my replies up to this one, which I'll paste in with your next message. Everything is pushed to the `claude/magical-allen-g4am6g` branch.
+
+Play the new version, then tell me what feels off.
+
+# Prompt 7 (export the conversation as a PDF):
+
+> - **Tool:** 2026-12-17
+> - **Session:** continued · attached: none
+> - **Verified:** n/a
+> - **Human edits:** none
+
+Can you export our conversation as a PDF? I need that for step #2. Then I think I'm going to submit
+
+## Output 7:
+
+Claude turned this file into `human-in-the-loop-transcript.pdf`. Its reply to this prompt came after the PDF was made, so it isn't included here.
