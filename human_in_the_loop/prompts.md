@@ -169,4 +169,72 @@ I said no human needed and a human was needed. Honestly, that one I shouldn't ha
 
 ## Output 4:
 
+I made both changes, and your artifact link now shows them: **https://claude.ai/artifact/YNjoSWxw8p5QpWCGgqY3K9**. Your artifact is now public, so anyone with that link sees the update too. Here's where I landed on each answer you got wrong.
+
+**1. The intro line:** I changed it as you asked. It now reads: "The hard part is deciding *where a person needs to step in*, and which steps can safely be automated."
+
+**2. The replacement key:** no change, since you agreed with the explanation. Your reason for flagging it is still useful for your write-up: the words "secrets manager" sounded risky, so you flagged the step. That's a common reviewer habit, reacting to scary words instead of judging what the step actually does.
+
+**3. The $49 refund:** I kept the answer ("agent goes ahead") and rewrote the explanation, because the old one didn't answer your Amazon point. My view is that refunds handled by a person usually involve a judgment call: the package never arrived, the item was damaged, or the customer doesn't recognize a charge. This one is different, because the payment records already prove it was a mistake. The new explanation:
+- names those judgment-call refunds as the ones that need a person
+- says why this refund isn't one of them
+- covers the legal threat, which I hadn't done before: it doesn't change the refund, and the reply to the threat still goes to a person
+
+You said you can see it either way, so tell me if the new wording still doesn't convince you. The other fix would be to take the policy out of the scenario and make the refund a human step. But then the game would lose its only example of people approving a rule in advance instead of approving each case.
+
+**4. The help-center article:** your miss shows a real problem with the game design. The first four scenarios needed 2, 2, 2 and 1 checkpoints, so you could start guessing the count instead of judging each step. The message after each scenario, "This plan needed N checkpoints", makes that pattern stronger. It's also a good point for your write-up: you pattern-matched the way an AI agent can, and your play-through caught something the 108 automated checks never would have.
+
+To fix it, I'd make the counts less predictable: add a scenario that needs no checkpoints at all, which your original prompt allowed for with "(if any)", and another that needs 4. I'd also take out the "This plan needed N checkpoints" line. That would bring the game to 7 scenarios.
+
+**Your record:** `prompts.md` now includes Prompts 3 and 4 and my replies to them. Prompt 2 is marked `human-tested`, and the Use line has your 27/30. I drafted the Surprises line from what you said about pattern-fitting and the secrets-manager wording, marked as a draft for you to edit. The automated checks still pass, and everything is pushed to the session branch.
+
+Should I add those two scenarios and remove the checkpoint-count line?
+
+# Prompt 5 (make it feel more like a game):
+
+> - **Tool:** 2026-12-17
+> - **Session:** continued · attached: none
+> - **Verified:** not-run
+> - **Human edits:** none
+
+Is there anything we could do to game-ify the app more? Right now, it feels basically just like a test.
+
+## Output 5:
+
+I agree. Right now you mark answers and get a grade, which feels like a test. What would make it feel like a game is seeing **what happens because of your choices**. The assignment also says to *simulate* the concept, so this fits it better. Here's what I'd do, from most to least important:
+
+**1. Watch the agent carry out the plan (my top pick).** After you place your checkpoints, you press **Run** and the agent works through its plan one step at a time.
+- At each checkpoint it stops at "Waiting for approval…" and you approve it.
+- If you missed a checkpoint, the step goes wrong and an **incident card** appears with the result. For example: "The test now expects $20.00. Customers were overcharged for 3 days. 412 support tickets."
+- If you added an unneeded checkpoint, you see the cost: "The agent waited 4 hours for someone to approve a test run."
+- The explanations come after this, so you learn from what happened instead of from a grade.
+
+**2. Two meters instead of a score: Safety and Speed.** Missed checkpoints lower Safety, and unneeded ones lower Speed. That shows both kinds of mistake as different costs, instead of putting them on one point scale. If Speed gets low, a warning appears: *"Your reviewers are starting to approve things without reading them."* That's approval fatigue happening in front of you.
+
+**3. A story around it: your first week as engineering lead.** Each scenario is one day, Monday to Friday (or more days if we add scenarios). At the end you get an **ending** based on your meters, for example:
+- **"Fast and safe":** you shipped quickly with no incidents.
+- **"In the news":** you were quick, but data leaked.
+- **"Nothing ships":** everything was safe, but the team is stuck in approvals.
+
+**4. Smaller extras:**
+- **A reviewer budget.** You get only so many approvals per day, so you have to choose where they matter most. This also stops people guessing the number of checkpoints, which is the problem you ran into.
+- **Badges** for how you played, such as "Rubber Stamp" (too many checkpoints) or "Cowboy" (too few).
+
+I'd build 1, 2 and 3 together, and I'd skip timers and luck. The results then stay the same every time for the same answers, so your rule still holds: you can play it, check that each outcome makes sense, and the test script can check it too. It would also fit with the earlier fix, adding a scenario with no checkpoints and one with four.
+
+Should I build ideas 1–3 plus the two new scenarios, or do you want a different combination?
+
+# Prompt 6 (build the game version, keep 5 scenarios):
+
+> - **Tool:** 2026-12-17
+> - **Session:** continued · attached: none
+> - **Verified:** agent-tested
+> - **Human edits:** none
+
+Don't add more scenarios, I want to keep it short enough so that my professor can complete it front to back without being too cumbersome. 
+
+Make whatever additions or changes you think would make the process feel more like a game/simulation and less like a test
+
+## Output 6:
+
 TBD (pasted with the next prompt)
