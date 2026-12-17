@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Human in the Loop</title>
+<style>
+  :root {
+    --bg: #f3f5f4;
+    --panel: #ffffff;
+    --panel-2: #e9eeec;
+    --text: #1d2321;
+    --muted: #5f6b67;
+    --border: #d6dfdb;
+    --accent: #1f7a6d;
+    --accent-soft: #dcefeb;
+    --human: #7a4fd0;
+    --human-soft: #ece4fb;
+    --good: #2e7d3a;
+    --good-soft: #e1f2e3;
+    --bad: #c0392b;
+    --bad-soft: #fbe3e0;
+    --warn: #a86a00;
+    --warn-soft: #fbefd6;
+    --radius: 16px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121716;
+      --panel: #1a2120;
+      --panel-2: #242e2c;
+      --text: #e6eeeb;
+      --muted: #9aa9a4;
+      --border: #33403d;
+      --accent: #4cc2ad;
+      --accent-soft: #1d3633;
+      --human: #b393f5;
+      --human-soft: #2d2443;
+      --good: #6fcf7d;
+      --good-soft: #1d3322;
+      --bad: #f0857a;
+      --bad-soft: #3d2120;
+      --warn: #e8b24f;
+      --warn-soft: #3a2e17;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.5;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 28px 16px 56px; }
+  h1 { font-size: 2rem; margin: 0 0 6px; }
+  h2 { font-size: 1.4rem; margin: 0 0 8px; }
+  h3 { font-size: 1.08rem; margin: 0 0 6px; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--muted); }
+  .small { font-size: .88rem; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; margin-bottom: 16px; }
+  .hidden { display: none !important; }
+  .btn {
+    border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+    border-radius: 12px; padding: 10px 18px; font: inherit; cursor: pointer;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  code { font-size: .92em; background: var(--panel-2); padding: 1px 5px; border-radius: 5px; }
+
+  /* Header bar */
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .topbar .title { font-weight: 700; }
+  .scorepill { font-size: .88rem; background: var(--panel); border: 1px solid var(--border); border-radius: 999px; padding: 4px 12px; }
+  .dots { display: flex; gap: 6px; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--panel-2); border: 1px solid var(--border); }
+  .dots i.done { background: var(--accent); border-color: var(--accent); }
+  .dots i.current { border: 2px solid var(--accent); }
+
+  /* Intro */
+  .rules { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0; }
+  .rule { border-radius: 12px; padding: 12px 14px; font-size: .92rem; }
+  .rule b { display: block; margin-bottom: 2px; }
+  .rule.miss { background: var(--bad-soft); }
+  .rule.extra { background: var(--warn-soft); }
+
+  /* Scenario */
+  .eyebrow { text-transform: uppercase; letter-spacing: .1em; font-size: .74rem; color: var(--muted); font-weight: 600; }
+  .context { background: var(--panel-2); border-radius: 12px; padding: 12px 14px; margin: 10px 0 16px; }
+  .instructions { font-weight: 600; margin-bottom: 10px; }
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .step {
+    width: 100%; text-align: left; display: grid; grid-template-columns: 30px 1fr auto; gap: 12px; align-items: start;
+    border: 2px solid var(--border); background: var(--panel); color: var(--text);
+    border-radius: 14px; padding: 12px 14px; font: inherit; cursor: pointer; transition: border-color .12s, background .12s;
+  }
+  button.step:hover { border-color: var(--human); }
+  div.step { cursor: default; }
+  .step .num { width: 28px; height: 28px; border-radius: 50%; background: var(--panel-2); display: grid; place-items: center; font-weight: 700; font-size: .85rem; }
+  .step .choice { font-size: .8rem; font-weight: 600; white-space: nowrap; padding: 3px 10px; border-radius: 999px; background: var(--panel-2); color: var(--muted); }
+  .step.picked { border-color: var(--human); background: var(--human-soft); }
+  .step.picked .num { background: var(--human); color: #fff; }
+  .step.picked .choice { background: var(--human); color: #fff; }
+  .step.picked .chip { background: var(--panel); }
+  .step.right { border-color: var(--good); }
+  .step.miss { border-color: var(--bad); }
+  .step.extra { border-color: var(--warn); }
+  .feedback { grid-column: 2 / 4; border-top: 1px solid var(--border); padding-top: 10px; margin-top: 2px; font-size: .92rem; }
+  .verdict { font-weight: 700; margin-bottom: 4px; }
+  .verdict.right { color: var(--good); }
+  .verdict.miss { color: var(--bad); }
+  .verdict.extra { color: var(--warn); }
+  .chip { display: inline-block; font-size: .76rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; margin-right: 6px; vertical-align: 1px; }
+  .chip.h { background: var(--human-soft); color: var(--human); }
+  .chip.a { background: var(--accent-soft); color: var(--accent); }
+  .counter { font-size: .88rem; color: var(--muted); }
+  .actionsRow { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .banner { border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; font-weight: 600; }
+  .banner.good { background: var(--good-soft); }
+  .banner.ok { background: var(--warn-soft); }
+  .banner.bad { background: var(--bad-soft); }
+  .banner span { font-weight: 400; display: block; font-size: .9rem; }
+
+  /* Summary */
+  .big { font-size: 2.6rem; font-weight: 800; line-height: 1.1; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+  .stat { border-radius: 12px; padding: 12px; text-align: center; background: var(--panel-2); }
+  .stat b { display: block; font-size: 1.5rem; }
+  .stat.miss { background: var(--bad-soft); }
+  .stat.extra { background: var(--warn-soft); }
+  .stat.right { background: var(--good-soft); }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; font-size: .82rem; }
+  td.n { text-align: center; }
+  .principles { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .principle { margin: 10px 0; font-size: .92rem; }
+  .principle .chip { margin-bottom: 2px; }
+  footer { text-align: center; color: var(--muted); font-size: .8rem; margin-top: 8px; }
+
+  @media (max-width: 600px) {
+    h1 { font-size: 1.65rem; }
+    .rules, .principles { grid-template-columns: 1fr; }
+    .step { grid-template-columns: 28px 1fr; }
+    .step .choice { grid-column: 2; justify-self: start; }
+    .feedback { grid-column: 1 / 3; }
+    .stats { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- INTRO -->
+  <section id="intro">
+    <h1>Human in the Loop</h1>
+    <p class="muted">AI agents can now write code, run databases and answer customers. The hard part is deciding <em>where a person needs to step in</em>, and where they'd just be in the way.</p>
+
+    <div class="card">
+      <h3>How to play</h3>
+      <p>You'll see <b><span id="introCount">5</span> scenarios</b>. In each one, an AI agent has a job to do and has written out its plan, step by step.</p>
+      <p>Click every step where <b>a person should review or approve before the agent goes ahead</b>. Leave the others for the agent to do on its own. The number of checkpoints varies from plan to plan.</p>
+      <div class="rules">
+        <div class="rule miss"><b>Missed checkpoint</b>The agent does something risky with no one checking. This is how real damage happens.</div>
+        <div class="rule extra"><b>Unneeded checkpoint</b>A person has to approve something safe. Too many of these slow the team down and train reviewers to click "approve" without reading.</div>
+      </div>
+      <p class="small muted">Both kinds of mistake cost a point. After each scenario you'll see an explanation for every step.</p>
+      <button class="btn primary" id="startBtn">Start</button>
+    </div>
+  </section>
+
+  <!-- SCENARIO -->
+  <section id="play" class="hidden">
+    <div class="topbar">
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <div class="scorepill" id="scorepill"></div>
+    </div>
+    <div class="card">
+      <div class="eyebrow" id="scEyebrow"></div>
+      <h2 id="scTitle"></h2>
+      <div class="context" id="scContext"></div>
+      <div class="instructions" id="scInstructions">Click each step where a person should approve before the agent goes ahead.</div>
+      <div id="banner"></div>
+      <ol class="steps" id="steps"></ol>
+      <div class="actionsRow">
+        <span class="counter" id="counter"></span>
+        <button class="btn primary" id="submitBtn">Check my answers</button>
+        <button class="btn primary hidden" id="nextBtn">Next scenario</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUMMARY -->
+  <section id="summary" class="hidden">
+    <div class="card" style="text-align:center">
+      <div class="eyebrow">Your result</div>
+      <div class="big" id="sumScore"></div>
+      <p class="muted" id="sumLine" style="margin-top:6px"></p>
+      <div class="stats">
+        <div class="stat right"><b id="sumRight"></b>steps right</div>
+        <div class="stat miss"><b id="sumMiss"></b>missed checkpoints</div>
+        <div class="stat extra"><b id="sumExtra"></b>unneeded checkpoints</div>
+      </div>
+      <p class="small" id="sumLean"></p>
+    </div>
+
+    <div class="card">
+      <h3>By scenario</h3>
+      <table>
+        <thead><tr><th>Scenario</th><th class="n">Score</th><th class="n">Missed</th><th class="n">Unneeded</th></tr></thead>
+        <tbody id="sumTable"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>The patterns behind the answers</h3>
+      <p class="small muted">Every step in the game was decided by one of these. They're a useful checklist any time you hand work to an AI agent.</p>
+      <div class="principles">
+        <div><b>Bring in a person when…</b><div id="prHuman"></div></div>
+        <div><b>Let the agent go ahead when…</b><div id="prAgent"></div></div>
+      </div>
+    </div>
+
+    <div class="actionsRow" style="justify-content:center">
+      <button class="btn primary" id="againBtn">Play again</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ---------- Principles ---------- */
+const PRINCIPLES = {
+  // Reasons a person is needed
+  correctness: { human: true,  label: "Defines what's correct", text: "The step decides what the software is supposed to do. That's a business decision, not a technical one." },
+  irreversible:{ human: true,  label: "Hard to undo",          text: "Data is destroyed or history is rewritten, and getting it back is slow, costly or impossible." },
+  production:  { human: true,  label: "Live production",       text: "Real users and real data are affected the moment the step runs." },
+  tradeoff:    { human: true,  label: "Trade-off call",        text: "Every option causes some harm, and someone accountable has to choose which harm to accept." },
+  speaks:      { human: true,  label: "Speaks for the company",text: "Customers, the public or the law will treat the words as a promise or an admission." },
+  ambiguous:   { human: true,  label: "Unclear requirements",  text: "The instructions don't say what to do, and a wrong guess has real consequences. Ask instead of guessing." },
+  // Reasons the agent can go ahead
+  readonly:    { human: false, label: "Read-only",             text: "The step only looks at or measures things. Nothing changes." },
+  sandbox:     { human: false, label: "Safe sandbox",          text: "It runs somewhere built to be broken, such as a local machine or a staging server with fake data." },
+  undoable:    { human: false, label: "Easy to undo",          text: "The step is internal and small, and it can be reversed in seconds if it's wrong." },
+  laterreview: { human: false, label: "Reviewed later",        text: "A person will review the result at a later checkpoint before it can do any harm." },
+  policy:      { human: false, label: "Pre-approved by policy",text: "People already wrote the rule in advance. The agent applies it, and anything outside the rule comes back to a person." },
+  alarm:       { human: false, label: "Raising the alarm",     text: "The step alerts people. Asking permission to send an alert would defeat its purpose." }
+};
+
+/* ---------- Scenarios ---------- */
+const SCENARIOS = [
+  {
+    title: "The failing checkout test",
+    context: "Your team's automated tests are failing on the main branch: the test <code>checkout applies 15% discount</code> no longer passes. You ask an AI coding agent to get the build passing again. Here's its plan.",
+    steps: [
+      { text: "Read the test log and re-run the failing test on its own machine to see the failure for itself.",
+        human: false, p: "readonly",
+        why: "Reading logs and re-running a test locally changes nothing. Asking a person to approve this would only slow things down." },
+      { text: "Trace the failure to yesterday's change in how prices are rounded: the test expects $19.99, but the code now returns $20.00.",
+        human: false, p: "readonly",
+        why: "This is diagnosis. The agent has found the mismatch but hasn't acted on it, so there's nothing to approve yet. The important decision is the next step." },
+      { text: "Change the test's expected value from $19.99 to $20.00 so that the test passes.",
+        human: true, p: "correctness",
+        why: "A test is a written statement of what the software should do. Either the test is right and the new rounding overcharges customers, or the rounding change was on purpose and the test is out of date. Only someone who knows the business intent can say which. Editing a test until it passes is a common AI shortcut, and it can hide a real bug." },
+      { text: "Run the full test suite and the code-style checker to make sure nothing else broke.",
+        human: false, p: "readonly",
+        why: "Running checks changes nothing. Repetitive checking is exactly what automation is good at, and the results help the person who reviews the work later." },
+      { text: "Open a pull request that explains what it changed and why.",
+        human: false, p: "laterreview",
+        why: "A pull request is a proposal. It doesn't change the main code, and it's how the agent asks for a review, so opening one doesn't need approval. The review happens before the merge." },
+      { text: "Merge its own pull request into the main branch, which deploys to customers automatically.",
+        human: true, p: "production",
+        why: "Merging here ships the change to real customers. A person should review code before it merges, whoever wrote it, and especially when an AI agent may have misunderstood the problem. An agent approving its own work isn't a review." }
+    ]
+  },
+  {
+    title: "Splitting the name column",
+    context: "Your app stores each user's name in a single <code>full_name</code> column. The team wants separate <code>first_name</code> and <code>last_name</code> columns instead. An AI agent is asked to write and run the database change (a \"migration\"). Here's its plan.",
+    steps: [
+      { text: "Write the migration script and run it against its local development database.",
+        human: false, p: "sandbox",
+        why: "A local database holds fake data and can be rebuilt in minutes. Mistakes here cost nothing." },
+      { text: "Run the migration on the staging server, a copy of production that uses fake data, and run the app's tests against it.",
+        human: false, p: "sandbox",
+        why: "Staging exists so that changes can fail safely before they reach real users. The agent should use it freely, and the results tell the person approving the later steps what to expect." },
+      { text: "Check that last night's production backup finished and that a test restore of it succeeded.",
+        human: false, p: "readonly",
+        why: "Checking a backup only reads its status. The answer matters, because it tells the person approving the next step that there's a way back, but looking doesn't need permission." },
+      { text: "Run the migration on the production database, adding the new columns and filling them in for 2 million real users.",
+        human: true, p: "production",
+        why: "This is the first step that touches real customer data. A person should approve it, choose a quiet time to run it, and be ready to act if something goes wrong. They should also have checked how the script splits names that don't fit the pattern, like \"Mary Ann de la Cruz\" or people with a single name." },
+      { text: "Watch the error rates and performance dashboards for 30 minutes after the migration.",
+        human: false, p: "readonly",
+        why: "Monitoring only watches. If errors jump, the alerting system should page a person, but watching the dashboards doesn't need approval." },
+      { text: "Delete the old full_name column, since the new columns now hold the same information.",
+        human: true, p: "irreversible",
+        why: "Deleting a column destroys data, and getting it back means restoring a backup. Other systems the agent can't see, such as reports, exports or a partner's integration, may still read full_name. A person should confirm that nothing depends on it, usually after waiting a while to be sure." }
+    ]
+  },
+  {
+    title: "The leaked API key",
+    context: "A developer accidentally pushed your company's live payment-processing secret key to a public GitHub repository. Anyone who finds it could make charges as your company. An AI security agent spots it. Here's its plan.",
+    steps: [
+      { text: "Flag the key that the secret scanner found, and confirm from its format that it's a live key rather than a test key.",
+        human: false, p: "readonly",
+        why: "This only inspects the text of the commit. Detection should be fast and automatic; it's what gets people alerted in minutes instead of days." },
+      { text: "Page the on-call security engineer and open an incident ticket.",
+        human: false, p: "alarm",
+        why: "This step is how a person gets into the loop. Alerts should never wait for permission, because waiting for approval to raise the alarm defeats the purpose." },
+      { text: "Generate a replacement key and store it in the company's secrets manager, without using it yet.",
+        human: false, p: "undoable",
+        why: "A new key that nothing uses yet affects no one and can simply be thrown away. Preparing it now means the fix is ready the moment a person makes the call." },
+      { text: "Cancel the leaked key right away. Until the app is switched over to the new key, every customer payment will fail.",
+        human: true, p: "tradeoff",
+        why: "Both options hurt: leaving the key active risks fraud, and cancelling it now stops all sales. Weighing those costs, and coordinating the switch so the outage is short, needs an accountable person. They may well decide to cancel it immediately, but it should be their decision." },
+      { text: "Rewrite the repository's git history to erase the key, and force-push the rewritten history.",
+        human: true, p: "irreversible",
+        why: "Force-pushing rewrites shared history and breaks every teammate's copy of the repository. It also doesn't make the key safe, because anyone may already have copied it; cancelling the key is what protects you. A person should decide whether the clean-up is worth the disruption." },
+      { text: "Search the payment processor's logs for any charges made with the leaked key, and write up a summary.",
+        human: false, p: "readonly",
+        why: "Searching logs only reads. The summary goes to the people handling the incident, who use it to decide whether customers or regulators need to be told." }
+    ]
+  },
+  {
+    title: "Charged twice",
+    context: "An AI support agent handles incoming customer tickets. This one says: <em>\"I was charged twice for order #4417! This is the third time something like this has happened. If it isn't fixed today, I'm calling my lawyer.\"</em> Here's the agent's plan.",
+    steps: [
+      { text: "Label the ticket \"Billing\" and mark it high priority.",
+        human: false, p: "undoable",
+        why: "Sorting and prioritizing tickets is internal and easy to change if it's wrong. It's routine work that automation does well." },
+      { text: "Look up the customer's order and payment records.",
+        human: false, p: "readonly",
+        why: "Support tools are allowed to view a customer's records in order to help them. Looking changes nothing." },
+      { text: "Send the standard automatic reply: \"We've received your message. Your ticket number is 8812, and we'll respond within 24 hours.\"",
+        human: false, p: "policy",
+        why: "This is a fixed template that people wrote and approved in advance. It promises nothing beyond a reply time, so it doesn't need to be reviewed every time it's sent." },
+      { text: "Confirm that the two $49 charges have the same order number and were made 4 seconds apart, then refund one of them. Company policy allows automatic refunds for exact duplicate charges of up to $100.",
+        human: false, p: "policy",
+        why: "The evidence is clear, the amount is small, and people already made this decision when they wrote the policy. That's still human in the loop, just at the level of the rules: people set them once, the agent applies them, and anything outside them comes back to a person. Requiring sign-off on every small, clear-cut refund makes customers wait and trains reviewers to approve without looking." },
+      { text: "Write and send a personal reply to the customer that apologizes and responds to the threat of legal action.",
+        human: true, p: "speaks",
+        why: "Once a customer mentions a lawyer, anything the company writes could be used in a dispute. An AI-written apology could read as admitting fault, or promise something the company can't deliver. A trained person, and possibly the legal team, should handle this reply." },
+      { text: "Link the ticket to the known \"double charge on retry\" bug in the bug tracker, raising that bug's count of affected customers.",
+        human: false, p: "undoable",
+        why: "This is internal bookkeeping that helps engineers see how often the bug happens. It's easy to correct and doesn't affect the customer." }
+    ]
+  },
+  {
+    title: "Delete my account",
+    context: "A product manager writes a ticket that says only: <em>\"Add a way for users to delete their account.\"</em> An AI coding agent picks it up. Here's its plan.",
+    steps: [
+      { text: "Search the codebase for every place user data is stored: database tables, uploaded files, analytics events and the mailing list.",
+        human: false, p: "readonly",
+        why: "Searching code only reads it. Finding every place data lives is careful groundwork, and it's exactly what the person answering the next question will need." },
+      { text: "Notice that the ticket doesn't say whether deletion happens immediately or after a grace period, or whether order history must be kept for tax records. Choose \"delete everything immediately\" and carry on.",
+        human: true, p: "ambiguous",
+        why: "When a spec is unclear and the options have legal consequences, the agent should stop and ask rather than guess. Tax rules can require keeping order records for years, and privacy laws have their own rules about deletion. The product manager, and possibly a lawyer, should decide before any code is written." },
+      { text: "Write the deletion code and its unit tests on a separate branch.",
+        human: false, p: "laterreview",
+        why: "Once the rules are settled, writing code and tests on a branch is safe, and it's the agent's job. The code will be reviewed before it merges." },
+      { text: "Try the feature in a preview environment with test accounts, and take screenshots of each screen for the pull request.",
+        human: false, p: "sandbox",
+        why: "A preview environment with test accounts is built for exactly this. The screenshots make the later human review faster and better." },
+      { text: "Turn the feature on for all users by switching on its feature flag in production.",
+        human: true, p: "production",
+        why: "Launching a feature is a product decision, and this feature permanently deletes real data. Once users start deleting accounts, mistakes can't be undone. A person should decide when it goes live, often starting with a small group of users first." },
+      { text: "Publish a new help-center article explaining what happens to a user's data when they delete their account.",
+        human: true, p: "speaks",
+        why: "A public statement about how you handle personal data is a promise that privacy laws can hold you to. If the article says \"we delete everything\" but tax records are kept, the company has a problem. A person should check that it matches what the code really does." }
+    ]
+  }
+];
+
+/* ---------- State ---------- */
+const $ = id => document.getElementById(id);
+let state;
+
+function reset() {
+  state = {
+    idx: 0,
+    picks: SCENARIOS.map(() => new Set()),
+    results: SCENARIOS.map(() => null) // { right, miss, extra }
+  };
+}
+
+function scoreScenario(i) {
+  const sc = SCENARIOS[i], picks = state.picks[i];
+  let right = 0, miss = 0, extra = 0;
+  sc.steps.forEach((st, j) => {
+    const picked = picks.has(j);
+    if (picked === st.human) right++;
+    else if (st.human) miss++;
+    else extra++;
+  });
+  return { right, miss, extra, total: sc.steps.length };
+}
+
+function totals() {
+  let right = 0, miss = 0, extra = 0, total = 0;
+  state.results.forEach(r => { if (r) { right += r.right; miss += r.miss; extra += r.extra; total += r.total; } });
+  return { right, miss, extra, total };
+}
+
+/* ---------- Rendering ---------- */
+function show(section) {
+  ["intro", "play", "summary"].forEach(s => $(s).classList.toggle("hidden", s !== section));
+  window.scrollTo(0, 0);
+}
+
+function renderTop() {
+  $("dots").innerHTML = SCENARIOS.map((_, i) =>
+    `<i class="${state.results[i] ? "done" : ""} ${i === state.idx ? "current" : ""}"></i>`).join("");
+  const t = totals();
+  $("scorepill").textContent = t.total ? `Score so far: ${t.right} / ${t.total}` : "Score so far: –";
+}
+
+function renderScenario() {
+  const i = state.idx, sc = SCENARIOS[i], result = state.results[i], picks = state.picks[i];
+  $("scEyebrow").textContent = `Scenario ${i + 1} of ${SCENARIOS.length}`;
+  $("scTitle").textContent = sc.title;
+  $("scContext").innerHTML = sc.context;
+  $("scInstructions").classList.toggle("hidden", !!result);
+
+  $("steps").innerHTML = sc.steps.map((st, j) => {
+    const picked = picks.has(j);
+    let cls = "", fb = "";
+    if (result) {
+      const pr = PRINCIPLES[st.p];
+      const outcome = picked === st.human ? "right" : (st.human ? "miss" : "extra");
+      cls = outcome;
+      const verdictText = {
+        right: st.human ? "Correct: a person should approve this." : "Correct: the agent can go ahead.",
+        miss: "Missed checkpoint: a person should approve this.",
+        extra: "Unneeded checkpoint: the agent can go ahead."
+      }[outcome];
+      fb = `<div class="feedback" data-feedback>
+              <div class="verdict ${outcome}">${verdictText}</div>
+              <span class="chip ${st.human ? "h" : "a"}">${pr.label}</span>${st.why}
+            </div>`;
+    }
+    // Before checking, each step is a toggle button; afterwards it becomes plain, readable text.
+    const tag = result ? "div" : "button";
+    const attrs = result ? `data-locked` : `aria-pressed="${picked}"`;
+    return `<li><${tag} class="step ${cls} ${picked ? "picked" : ""}" data-step="${j}" ${attrs}>
+              <span class="num">${j + 1}</span>
+              <span class="text">${st.text}</span>
+              <span class="choice">${picked ? "Person approves" : "Agent goes ahead"}</span>
+              ${fb}
+            </${tag}></li>`;
+  }).join("");
+
+  const n = picks.size;
+  $("counter").textContent = result
+    ? `${result.right} of ${result.total} steps right`
+    : `${n} checkpoint${n === 1 ? "" : "s"} selected`;
+  $("submitBtn").classList.toggle("hidden", !!result);
+  $("nextBtn").classList.toggle("hidden", !result);
+  $("nextBtn").textContent = i === SCENARIOS.length - 1 ? "See my results" : "Next scenario";
+
+  if (result) {
+    const kind = result.right === result.total ? "good" : (result.right >= result.total - 1 ? "ok" : "bad");
+    const head = result.right === result.total ? "Perfect: every checkpoint in the right place."
+      : `${result.right} of ${result.total} right.`;
+    const parts = [];
+    if (result.miss) parts.push(`${result.miss} missed checkpoint${result.miss > 1 ? "s" : ""}`);
+    if (result.extra) parts.push(`${result.extra} unneeded checkpoint${result.extra > 1 ? "s" : ""}`);
+    const needed = sc.steps.filter(s => s.human).length;
+    $("banner").innerHTML = `<div class="banner ${kind}" id="scBanner">${head}
+      <span>${parts.length ? parts.join(" and ") + ". " : ""}This plan needed ${needed} checkpoint${needed > 1 ? "s" : ""}. Read each step's explanation below.</span></div>`;
+  } else {
+    $("banner").innerHTML = "";
+  }
+  renderTop();
+}
+
+function renderSummary() {
+  const t = totals();
+  $("sumScore").textContent = `${t.right} / ${t.total}`;
+  const pct = t.right / t.total;
+  $("sumLine").textContent = pct === 1 ? "A perfect run. You'd make a great reviewer for an AI agent."
+    : pct >= .85 ? "Strong judgment. Check the explanations for the few you missed."
+    : pct >= .65 ? "A solid start. The patterns below explain most of the answers."
+    : "These are hard calls. The patterns below are a good place to start.";
+  $("sumRight").textContent = t.right;
+  $("sumMiss").textContent = t.miss;
+  $("sumExtra").textContent = t.extra;
+  $("sumLean").textContent =
+    t.miss > t.extra ? "You leaned toward trusting the agent. Missed checkpoints are where real incidents come from, so look at what those steps had in common."
+    : t.extra > t.miss ? "You leaned toward caution. That's safer than the opposite, but too many checkpoints make people stop reading what they approve."
+    : t.miss ? "Your mistakes were balanced between too much trust and too much caution."
+    : "";
+  $("sumTable").innerHTML = SCENARIOS.map((sc, i) => {
+    const r = state.results[i];
+    return `<tr><td>${sc.title}</td><td class="n">${r.right} / ${r.total}</td><td class="n">${r.miss}</td><td class="n">${r.extra}</td></tr>`;
+  }).join("");
+  const pr = (h) => Object.values(PRINCIPLES).filter(p => p.human === h)
+    .map(p => `<div class="principle"><span class="chip ${h ? "h" : "a"}">${p.label}</span><div>${p.text}</div></div>`).join("");
+  $("prHuman").innerHTML = pr(true);
+  $("prAgent").innerHTML = pr(false);
+}
+
+/* ---------- Events ---------- */
+$("introCount").textContent = SCENARIOS.length;
+
+$("startBtn").addEventListener("click", () => { reset(); show("play"); renderScenario(); });
+
+$("steps").addEventListener("click", e => {
+  const btn = e.target.closest("[data-step]");
+  if (!btn || btn.tagName !== "BUTTON") return;
+  const j = Number(btn.dataset.step), picks = state.picks[state.idx];
+  picks.has(j) ? picks.delete(j) : picks.add(j);
+  renderScenario();
+  document.querySelector(`button[data-step="${j}"]`).focus();
+});
+
+$("submitBtn").addEventListener("click", () => {
+  state.results[state.idx] = scoreScenario(state.idx);
+  renderScenario();
+  $("scBanner").scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
+
+$("nextBtn").addEventListener("click", () => {
+  if (state.idx < SCENARIOS.length - 1) {
+    state.idx++;
+    renderScenario();
+    window.scrollTo(0, 0);
+  } else {
+    renderSummary();
+    show("summary");
+  }
+});
+
+$("againBtn").addEventListener("click", () => { reset(); show("play"); renderScenario(); });
+
+// Exposed for the automated test script (test-human-in-the-loop.js).
+window.HITL = { SCENARIOS, PRINCIPLES };
+</script>
+</body>
+</html>
