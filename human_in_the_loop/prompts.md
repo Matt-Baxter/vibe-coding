@@ -4,12 +4,12 @@
 > - **Dates:** 2026-12-17 → 2026-12-17
 > - **Defaults:** Claude Code · model TBD
 > - **Status:** prototype
-> - **Use:** class assignment (Simulate a course concept, Part 2); not yet played by me
+> - **Use:** class assignment (Simulate a course concept, Part 2); played the full game 2026-12-17 and scored 27/30
 > - **Reusability:** artifact TBD · prompt pattern TBD
 > - **Tags:** single-file-html, game
 > - **Takeaway:** TBD
 > - **Story value:** TBD
-> - **Surprises:** TBD
+> - **Surprises:** (draft) I missed the help-center checkpoint because the earlier scenarios had trained me to expect two checkpoints or fewer, and I stopped judging each step on its own. I also flagged the replacement-key step just because it mentioned the secrets manager.
 
 # Prompt 1 (Part 1 prompt: the idea and the rule the simulation must follow):
 
@@ -32,7 +32,7 @@ In the second image, you can see my prompt I've written to start the development
 
 ## Output 1:
 
-## Your Part 1 prompt (transcribed from the screenshot)
+### Your Part 1 prompt (transcribed from the screenshot)
 
 > Hello, I have an assignment in my Vibe Coding class where I've received these instructions (attached screenshot of instructions).
 >
@@ -40,7 +40,7 @@ In the second image, you can see my prompt I've written to start the development
 >
 > One rule the simulation must follow: I must agree that the results are correct by playing through the game and giving my best-guess answers for each case. If there are any scenarios that I disagree with your take on, I will come back here and we will have to figure out if the scenario needs changing or if I'm misunderstanding something.
 
-## Questions before we start
+### Questions before we start
 
 Each question has the default I'd recommend in bold. You can answer just the ones you want to change.
 
@@ -71,8 +71,8 @@ Should I build it with these defaults, or do you want to change any first?
 
 > - **Tool:** 2026-12-17
 > - **Session:** continued · attached: none
-> - **Verified:** agent-tested
-> - **Human edits:** none
+> - **Verified:** human-tested
+> - **Human edits:** none. Verified raised from agent-tested after I played all 5 scenarios (Prompt 4).
 
 1. I think both mistakes should count, missing a step that needs a human and putting a human where they aren't needed
 
@@ -83,5 +83,90 @@ Should I build it with these defaults, or do you want to change any first?
 4. I'm indifferent to which scenarios, I would just pick the top 5 you think are most relevant.
 
 ## Output 2:
+
+The Human in the Loop game is built and the automated checks all pass, so it's ready for you to play. It's in a new `human_in_the_loop/` folder, and I've sent you the page so you can play it right here.
+
+**The 5 scenarios**, picked so each one teaches something different:
+1. **The failing checkout test:** an agent that "fixes" a test by changing what the test expects.
+2. **Splitting the name column:** a database change that moves from a local copy to staging to the live database.
+3. **The leaked API key:** a security incident where every option costs something.
+4. **Charged twice:** a customer support agent, a refund and a customer threatening legal action.
+5. **Delete my account:** a feature request that leaves out important details.
+
+**How it plays:** each scenario shows an AI agent's 6-step plan. You click the steps where a person should approve before the agent goes ahead, then check your answers.
+- Every step then shows whether you were right, a short explanation, and a label naming the reason, such as "Hard to undo" or "Pre-approved by policy".
+- Missed checkpoints and unneeded checkpoints each cost a point.
+- The results screen breaks your mistakes down by type and tells you whether you leaned toward trusting the agent or toward caution. It also lists all 12 reasons as a checklist.
+
+**Checks I ran:** a script, `test-human-in-the-loop.js`, plays the game in a headless browser. It makes 108 checks, and all of them pass. Among other things, it confirms:
+- Every step has an answer and an explanation.
+- A perfect run scores 30/30.
+- Selecting no steps counts only missed checkpoints, and selecting every step counts only unneeded ones.
+- Steps lock once you check your answers.
+- The page has no errors and fits a phone screen.
+
+I also looked at screenshots in light and dark mode at desktop and phone sizes. The script shows the scoring works as designed, but not that you'll agree with the answers. Only your play-through can test that, which is the rule you set in Part 1.
+
+**Two judgment calls you may push back on:**
+- In "Charged twice", a small refund for an obvious duplicate charge goes ahead without a person. My reason is that a company policy already approved it in advance.
+- In "The leaked API key", sending the alert to the on-call engineer doesn't need approval.
+
+I meant both to show that keeping humans in the loop doesn't mean putting a person on every step. If either one doesn't convince you, that's useful material for your write-up.
+
+**For your submission:** `prompts.md` has your first two prompts and my first reply, including your Part 1 prompt typed out. I'll add my reply to this message when you send your next one. Two fields need your input: the model on line 5 (I left it as TBD), and the Takeaway and Surprises lines once you've played. Everything is pushed to the `claude/magical-allen-g4am6g` branch, not `main`, so it won't be on your live site until you tell me to merge it.
+
+Please play all 5 scenarios before reading the HTML source, since the answers are in the code. Which answers do you disagree with?
+
+# Prompt 3 (how to open the game):
+
+> - **Tool:** 2026-12-17
+> - **Session:** continued · attached: none
+> - **Verified:** human-tested
+> - **Human edits:** none
+
+How do I access the game? When I click the HTML link, it just opens the code, not the webpage
+
+## Output 3:
+
+The file card shows you the HTML code. It doesn't run the page. I've made the game into a Claude artifact, which opens as a playable page:
+
+**https://claude.ai/artifact/YNjoSWxw8p5QpWCGgqY3K9**
+
+Only you can see it until you share it from that page.
+
+You can also open it in your browser:
+- **From a downloaded copy:** download `human-in-the-loop.html` from the file card and double-click it.
+- **From your live site:** I can merge the branch into `main`, and then it will be at `matt-baxter.github.io/vibe-coding/human_in_the_loop/human-in-the-loop.html` like your other projects. I haven't merged yet.
+
+The only change to the game file in your repo is a hidden description tag that Claude artifacts require, which doesn't change what you see. The checks still pass, and it's pushed to the session branch.
+
+When you've played all 5 scenarios, which answers do you disagree with?
+
+# Prompt 4 (play-through results and disagreements):
+
+> - **Tool:** 2026-12-17
+> - **Session:** continued · attached: none
+> - **Verified:** agent-tested
+> - **Human edits:** none
+
+For changes to make:
+
+1.) I wouldn't say "humans just get in the way" at the beginning, I would say "the step could be safely automated" or something like that
+
+
+Overall, I got 27/30. I missed one checkpoint and added 2 unneeded checkpoints.
+
+I got the following wrong:
+
+Generate a replacement key and store it in the company's secrets manager, without using it yet.
+I said a person approves, it said it's unnecessary. I was triggered by the "secrets manager" language, but the explanation makes sense
+
+Confirm that the two $49 charges have the same order number and were made 4 seconds apart, then refund one of them. Company policy allows automatic refunds for exact duplicate charges of up to $100.
+I said a person approves, it said it's unnecessary. I don't know if I fully agree with the explanation given (that it's small and can be automated based on company policy). I was thinking of how, when I need something refunded by Amazon, I'm always connected to a person who OKs it. It's never been done automatically that I can recall. I can see it either way.
+
+Publish a new help-center article explaining what happens to a user's data when they delete their account.
+I said no human needed and a human was needed. Honestly, that one I shouldn't have missed. I mostly just missed this one because I fell into the pattern of only having 2 checks or less for every previous case, so this one having three fooled me. The answer makes sense, and I should've gotten it right if I hadn't tried to fit a pattern.
+
+## Output 4:
 
 TBD (pasted with the next prompt)

@@ -155,7 +155,7 @@
   <!-- INTRO -->
   <section id="intro">
     <h1>Human in the Loop</h1>
-    <p class="muted">AI agents can now write code, run databases and answer customers. The hard part is deciding <em>where a person needs to step in</em>, and where they'd just be in the way.</p>
+    <p class="muted">AI agents can now write code, run databases and answer customers. The hard part is deciding <em>where a person needs to step in</em>, and which steps can safely be automated.</p>
 
     <div class="card">
       <h3>How to play</h3>
@@ -337,7 +337,7 @@ const SCENARIOS = [
         why: "This is a fixed template that people wrote and approved in advance. It promises nothing beyond a reply time, so it doesn't need to be reviewed every time it's sent." },
       { text: "Confirm that the two $49 charges have the same order number and were made 4 seconds apart, then refund one of them. Company policy allows automatic refunds for exact duplicate charges of up to $100.",
         human: false, p: "policy",
-        why: "The evidence is clear, the amount is small, and people already made this decision when they wrote the policy. That's still human in the loop, just at the level of the rules: people set them once, the agent applies them, and anything outside them comes back to a person. Requiring sign-off on every small, clear-cut refund makes customers wait and trains reviewers to approve without looking." },
+        why: "People already made this decision when they wrote the policy. That's still human in the loop, just at the level of the rules: people set the rule once, the agent applies it, and anything outside it comes back to a person. This case fits the rule exactly. The payment records show the same order charged twice, 4 seconds apart, so there's nothing left to judge. The refunds that do need a person are the ones that depend on judgment, such as a package the customer says never arrived, or a charge they don't recognize. The customer's legal threat doesn't change this step: refunding a charge that's plainly a mistake is right to do quickly, and the reply that responds to the threat still goes to a person." },
       { text: "Write and send a personal reply to the customer that apologizes and responds to the threat of legal action.",
         human: true, p: "speaks",
         why: "Once a customer mentions a lawyer, anything the company writes could be used in a dispute. An AI-written apology could read as admitting fault, or promise something the company can't deliver. A trained person, and possibly the legal team, should handle this reply." },
